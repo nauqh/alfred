@@ -83,6 +83,14 @@ finishes one task and picks up another deletes its file and starts a fresh one
 named after the new task. Waiting on the user to review finished work is still
 `blocked`, with `Notes:` saying what is ready.
 
+## Linear
+
+Linear: NAU
+
+The NAU team also holds issues from other projects. Every issue for this repo
+carries the `alfred` label: add it when you create or pick up an issue, and
+filter by it when you list or search.
+
 ## Writing style (REQUIRED)
 
 - **No em dashes, no en dashes.** Use a plain hyphen `-`. This holds in code,
