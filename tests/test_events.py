@@ -53,7 +53,9 @@ def handler(now_playing: FakeNowPlaying, presence: FakePresence) -> LavalinkEven
     return LavalinkEventHandler(now_playing, presence)  # type: ignore[arg-type]
 
 
-async def _raise_exception(handler: LavalinkEventHandler, player: AlfredPlayer, track: lavalink.AudioTrack) -> None:
+async def _raise_exception(
+    handler: LavalinkEventHandler, player: AlfredPlayer, track: lavalink.AudioTrack | None
+) -> None:
     event = lavalink.TrackExceptionEvent(
         player=player,
         track=track,
@@ -78,6 +80,16 @@ async def test_a_failing_track_is_not_replayed(
 
     # A failing track must not be re-queued: the player advances to `upcoming` on its own.
     assert player.queue == [upcoming]
+
+
+@pytest.mark.asyncio
+async def test_a_failure_without_a_track_is_still_logged(
+    handler: LavalinkEventHandler, player: AlfredPlayer, caplog: pytest.LogCaptureFixture
+) -> None:
+    # The player can already have moved past the track by the time the exception arrives.
+    await _raise_exception(handler, player, None)
+
+    assert "boom" in caplog.text
 
 
 @pytest.mark.asyncio

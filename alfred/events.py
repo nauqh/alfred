@@ -19,6 +19,11 @@ from alfred.ui.nowplaying import NowPlayingManager
 logger = logging.getLogger(__name__)
 
 
+def _title(track: lavalink.AudioTrack | None) -> str:
+    # Seen in production: a failure event arrived with no track once the queue had ended.
+    return track.title if track else "<unknown>"
+
+
 class LavalinkEventHandler:
     """
     Keeps the now playing view in step with the player.
@@ -60,7 +65,7 @@ class LavalinkEventHandler:
         next song off the queue. No replay here, so a dead or dying stream moves forward instead
         of looping back onto itself.
         """
-        logger.warning("Track %r failed on guild %s: %s", event.track.title, event.player.guild_id, event.message)
+        logger.warning("Track %r failed on guild %s: %s", _title(event.track), event.player.guild_id, event.message)
 
     @lavalink.listener(lavalink.TrackStuckEvent)
     async def on_track_stuck(self, event: lavalink.TrackStuckEvent) -> None:
@@ -74,7 +79,7 @@ class LavalinkEventHandler:
         """
         logger.warning(
             "Track %r stuck for %sms on guild %s - skipping",
-            event.track.title,
+            _title(event.track),
             event.threshold,
             event.player.guild_id,
         )
