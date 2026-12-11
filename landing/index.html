@@ -3,20 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>document.documentElement.classList.add('js')</script>
-<title>Alfred - The self-hosted music bot for Discord server</title>
+<title>Alfred - The self-hosted music bot for your Discord server</title>
 <link rel="icon" type="image/jpeg" href="alfred_avatar.jpg">
 <link rel="apple-touch-icon" href="alfred_avatar.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/Ronzino-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
-<!-- Lenis Smooth Scroll CSS -->
-<link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css">
+<link rel="preload" href="fonts/InstrumentSerif-Italic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face { font-family: 'Ronzino'; src: url('fonts/Ronzino-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
   @font-face { font-family: 'Ronzino'; src: url('fonts/Ronzino-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
   @font-face { font-family: 'Ronzino'; src: url('fonts/Ronzino-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'Geist Mono'; src: url('fonts/GeistMono-Variable.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
+  @font-face { font-family: 'Instrument Serif'; src: url('fonts/InstrumentSerif-Italic.woff2') format('woff2'); font-style: italic; font-weight: 400; font-display: swap; }
 
   *, *::before, *::after {
     margin: 0;
@@ -31,7 +28,6 @@
     --paper: #f5f5f4;
     --ink: #000000;
     --body: #4a4a4a;
-    --muted: #8a8a8a;
     --line: #e2e2e0;
 
     --black: #000000;
@@ -41,7 +37,6 @@
 
     --teal: #3a7582;
     --teal-pale: #bce5ec;
-    --teal-deep: #10272c;
 
     --rail: min(1120px, calc(100% - 2 * clamp(20px, 7vw, 160px)));
     --pad: clamp(24px, 4vw, 48px);
@@ -52,26 +47,13 @@
     --display: 'Ronzino', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --sans: 'Ronzino', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    /* Alfred's voice: the closing phrase of each headline is set in an italic serif,
+       the formal register of a butler against the plain sans. Italic only. */
+    --serif: 'Instrument Serif', Georgia, serif;
   }
 
-  html.lenis, html.lenis body {
-    height: auto;
-  }
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-  .lenis.lenis-smooth [data-lenis-prevent] {
-    overscroll-behavior: contain;
-  }
-  .lenis.lenis-stopped {
-    overflow: hidden;
-  }
-  .lenis.lenis-scrolling iframe {
-    pointer-events: none;
-  }
-
-  /* The page ground is black so the nav's translucent material reads dark before any
-     band is under it. Light bands paint their own ground. */
+  /* The page ground is black, the colour of the hero and footer bands. Light bands
+     paint their own ground. */
   body {
     background: var(--black);
     color: var(--ink);
@@ -107,10 +89,6 @@
     border-bottom: 1px solid var(--line);
   }
 
-  .band.paper {
-    background: var(--paper);
-  }
-
   .band.black {
     background: var(--black);
     color: var(--black-text);
@@ -124,10 +102,14 @@
   }
 
   /* ================= NAV ================= */
-  /* In flow, not sticky: it sits on top of the hero and scrolls away with it. */
+  /* Laid over the top of the hero, not sticky, no rule: the background image runs
+     up behind it and it scrolls away with the hero. */
   .nav-wrap {
-    background: var(--black);
-    border-bottom: 1px solid var(--black-line);
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
     color: var(--black-text);
   }
 
@@ -149,9 +131,18 @@
     letter-spacing: -0.02em;
   }
 
+  /* The wordmark speaks in the same italic serif as the headlines. */
+  .logo span {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 26px;
+    letter-spacing: 0;
+  }
+
   .logo img {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     object-fit: cover;
     object-position: center 15%;
@@ -163,14 +154,26 @@
     list-style: none;
   }
 
+  /* Hover draws the teal underline the hero's accent word uses, so the nav speaks the
+     same colour as the page instead of only brightening. */
   .nav-links a {
-    font-size: 14px;
-    color: var(--black-muted);
-    transition: color 0.15s;
+    font-size: 14.5px;
+    color: rgba(255, 255, 255, 0.82);
+    text-decoration: underline 1.5px transparent;
+    text-underline-offset: 6px;
+    transition: color 0.15s, text-decoration-color 0.15s;
   }
 
   .nav-links a:hover {
     color: var(--black-text);
+    text-decoration-color: var(--teal-pale);
+  }
+
+  /* Phone only: the links fold behind a Menu button (see the 680px query). Two
+     classes, so this outranks the .btn display rule that comes later. */
+  .btn.nav-toggle,
+  .nav-gh {
+    display: none;
   }
 
   /* ================= BUTTONS ================= */
@@ -182,6 +185,7 @@
     padding: 0 20px;
     border-radius: 3px;
     border: 1px solid transparent;
+    font-family: inherit;
     font-size: 14.5px;
     font-weight: 500;
     cursor: pointer;
@@ -210,6 +214,7 @@
   }
 
   .btn-ghost {
+    background: transparent;
     border-color: rgba(255, 255, 255, 0.3);
     color: var(--black-text);
   }
@@ -253,73 +258,109 @@
     color: var(--ink);
   }
 
+  /* In the hero the italic lands on "self-hosted", what makes Alfred different. */
+  h1 em,
+  h2 em {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.1em;
+    letter-spacing: -0.01em;
+    color: var(--teal);
+  }
+
+  .black h1 em,
+  .black h2 em {
+    color: var(--teal-pale);
+  }
+
+  /* Section name in mono, written the way a slash command is typed. */
+  .label {
+    display: block;
+    margin-bottom: 28px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--teal);
+  }
+
+  .black .label {
+    color: var(--teal-pale);
+  }
+
   /* ================= HERO ================= */
-  /* Text only, centred over a grid that spans the whole width and fades from the
-     middle. The teal glow is the accent's first and largest appearance. */
+  /* The owner's manor panel fills the screen, top-anchored so its caption reads just
+     under the nav. The text sits in two panes along the bottom, headline left, what
+     it means and what to do right, over a gradient that only darkens the lower half,
+     so the art stays visible and the text keeps its contrast. */
   .hero {
     position: relative;
     overflow: hidden;
-    display: grid;
-    place-items: center;
-    min-height: min(820px, calc(100vh - var(--nav-h)));
-    min-height: min(820px, calc(100dvh - var(--nav-h)));
-    padding: 96px 24px 112px;
-    text-align: center;
-    background:
-      radial-gradient(50% 55% at 50% 0%, rgba(58, 117, 130, 0.5), transparent 75%),
-      var(--black);
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
   }
 
   .hero::before {
     content: "";
     position: absolute;
     inset: 0;
-    background-image:
-      linear-gradient(var(--black-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--black-line) 1px, transparent 1px);
-    background-size: 88px 88px;
-    background-position: center top;
-    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, #000 20%, transparent 78%);
-    mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, #000 20%, transparent 78%);
-    pointer-events: none;
+    z-index: 1;
+    background:
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.75) 0, rgba(0, 0, 0, 0.4) 80px, transparent 170px),
+      linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.9) 45%, rgba(0, 0, 0, 0.3) 72%, transparent 88%);
   }
 
   .hero-inner {
     position: relative;
-    max-width: 980px;
+    z-index: 2;
+    width: var(--rail);
+    margin: 0 auto;
+    padding-block: calc(var(--nav-h) + clamp(64px, 8vw, 120px)) clamp(88px, 10vw, 136px);
+    display: grid;
+    min-height: min(920px, 100svh);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-content: end;
+    align-items: end;
+    gap: 40px 80px;
+  }
+
+  .hero-clone {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
-  }
-
-  .hero-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 40px;
-    padding: 6px 6px 6px 12px;
-    border: 1px solid var(--black-line);
-    border-radius: 3px;
-    font-family: var(--mono);
-    font-size: 12.5px;
+    gap: 4px 10px;
+    margin-top: 36px;
+    font-size: 13.5px;
     color: var(--black-muted);
-    background: rgba(0, 0, 0, 0.6);
   }
 
-  .hero-chip button {
+  .hero-clone code {
+    color: var(--black-text);
+  }
+
+  .hero-clone button {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    padding: 0 10px;
     border: none;
-    border-radius: 2px;
+    border-radius: 3px;
     background: none;
     color: var(--black-muted);
     cursor: pointer;
     transition: color 0.15s, background 0.15s;
   }
 
-  .hero-chip button:hover {
+  .hero-clone button:hover {
     color: var(--black-text);
     background: rgba(255, 255, 255, 0.1);
   }
@@ -332,59 +373,32 @@
   h1 {
     font-family: var(--display);
     font-weight: 500;
-    font-size: clamp(44px, 6.4vw, 96px);
-    line-height: 1;
-    letter-spacing: -0.03em;
+    font-size: clamp(44px, 6vw, 84px);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
   .hero-desc {
     font-size: 18px;
     color: var(--black-muted);
-    max-width: 44ch;
-    margin: 28px auto 40px;
+    max-width: 46ch;
+    margin: 0 0 36px;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 12px;
   }
 
   /* ================= FEATURES ================= */
+  /* Weighted by what sells Alfred: the three things you use every session get display
+     type and room, the small touches share one quiet row under a rule. */
   .features {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
-  }
-
-  .feature {
-    background: var(--white);
-    padding: 36px var(--pad) 44px;
-  }
-
-  .icon {
-    width: 40px;
-    height: 40px;
-    display: grid;
-    place-items: center;
-    border-radius: 3px;
-    background: var(--paper);
-    color: var(--teal);
-    margin-bottom: 36px;
-  }
-
-  .icon svg {
-    width: 19px;
-    height: 19px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 56px;
   }
 
   h3 {
@@ -394,15 +408,43 @@
     margin-bottom: 8px;
   }
 
+  .feature h3 {
+    font-family: var(--display);
+    font-size: clamp(22px, 2.2vw, 28px);
+    line-height: 1.15;
+    letter-spacing: -0.028em;
+    margin-bottom: 12px;
+  }
+
   .feature p {
-    font-size: 14.5px;
+    font-size: 16px;
     color: var(--body);
     max-width: 34ch;
   }
 
+  .touches {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 56px;
+    margin-top: 72px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+
+  .touches h3 {
+    font-size: 15.5px;
+    margin-bottom: 4px;
+  }
+
+  .touches p {
+    font-size: 14.5px;
+    color: var(--body);
+  }
+
   /* ================= SCREENSHOTS ================= */
-  /* Real captures from a server, floated on a teal panel cut from the avatar's colour,
-     with what each one shows written underneath. */
+  /* Real captures from a server on a flat panel in the avatar's teal, with what each
+     one shows written underneath. */
   .shots {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -420,17 +462,15 @@
     place-items: center;
     padding: clamp(24px, 3.5vw, 44px);
     border-radius: 6px;
-    background:
-      radial-gradient(80% 70% at 20% 0%, rgba(188, 229, 236, 0.35), transparent 70%),
-      linear-gradient(160deg, var(--teal) 0%, var(--teal-deep) 100%);
+    background: var(--teal);
   }
 
   .shot-panel img {
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 8px;
-    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    outline: 1px solid rgba(255, 255, 255, 0.12);
   }
 
   .shot figcaption {
@@ -497,29 +537,17 @@
 
   .cmd-count {
     margin-left: auto;
-    padding: 2px 9px;
-    border-radius: 999px;
-    background: rgba(58, 117, 130, 0.12);
     font-family: var(--mono);
     font-size: 12px;
-    color: var(--teal);
+    color: var(--body);
   }
 
   .cmd-row {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
-    gap: 0 18px;
     padding: 22px 28px;
   }
 
   .cmd-row + .cmd-row {
     border-top: 1px solid var(--line);
-  }
-
-  .cmd-row .icon {
-    margin: 0;
-    background: rgba(58, 117, 130, 0.1);
-    color: var(--teal);
   }
 
   .cmd-row h4 {
@@ -572,28 +600,16 @@
 
   .cmd-aside {
     margin: 0 28px 24px;
-    padding: 14px 16px;
-    border-left: 2px solid var(--teal);
-    border-radius: 0 4px 4px 0;
-    background: rgba(188, 229, 236, 0.3);
     font-size: 14px;
-    color: #2e2e2e;
+    color: var(--body);
   }
 
-  /* ================= STATEMENT ================= */
-  .statement {
+  /* The diagram section breaks the left/right head: centred over the full-width
+     diagram, because the diagram is the answer to the heading. */
+  .head.center {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
     text-align: center;
-  }
-
-  .statement p {
-    font-family: var(--display);
-    font-weight: 500;
-    font-size: clamp(30px, 3.6vw, 48px);
-    line-height: 1.12;
-    letter-spacing: -0.032em;
-    max-width: 22ch;
-    margin: 0 auto;
-    text-wrap: balance;
   }
 
   /* ================= HOW IT WORKS ================= */
@@ -602,7 +618,7 @@
      from the sources through Lavalink to the voice channel and never touches Alfred,
      which is the point the section makes. */
   .diagram {
-    --control: #9a9a9a;
+    --control: #808080;
     --audio: var(--teal);
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr) 96px) minmax(0, 1fr);
@@ -628,9 +644,10 @@
 
   .dg-num {
     display: block;
-    font-family: var(--display);
-    font-weight: 500;
-    font-size: 28px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 40px;
     line-height: 1;
     color: var(--teal);
     margin-bottom: 18px;
@@ -799,8 +816,22 @@
   }
 
   /* ================= QUICKSTART ================= */
+  /* The code takes the wider column and starts level with the heading: this section
+     is for doing, not reading. */
+  .qs-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 40px 64px;
+    align-items: start;
+    margin-bottom: 64px;
+  }
+
+  .qs-grid .head {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 0;
+  }
+
   .code-card {
-    margin-bottom: 48px;
     border: 1px solid var(--black-line);
     border-radius: 6px;
     overflow: hidden;
@@ -1000,47 +1031,32 @@
     padding-bottom: 0;
   }
 
-  .footer-links {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 32px;
-    padding: 36px 0 48px;
-    border-top: 1px solid var(--black-line);
-  }
-
-  .footer-links h3 {
-    font-size: 13.5px;
-    margin-bottom: 14px;
-  }
-
-  .footer-links ul {
-    list-style: none;
-    display: grid;
-    gap: 10px;
-  }
-
-  .footer-links a {
-    font-size: 13.5px;
-    color: var(--black-muted);
-    transition: color 0.15s;
-  }
-
-  .footer-links a:hover {
-    color: var(--black-text);
-  }
-
   .footer-bottom {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 12px;
+    align-items: center;
+    gap: 12px 32px;
     padding: 22px 0 28px;
     border-top: 1px solid var(--black-line);
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--black-muted);
   }
 
-  .footer-bottom a {
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    display: inline-block;
+    padding-block: 12px;
+    transition: color 0.15s;
+  }
+
+  .footer-links a:hover {
     color: var(--black-text);
   }
 
@@ -1049,14 +1065,25 @@
     .nav-links {
       gap: 22px;
     }
+    .hero-inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* Stacked, the text sits over the whole image width, so the whole image dims. */
+    .hero::before {
+      background:
+        linear-gradient(to top, #000 0, transparent 40%),
+        rgba(0, 0, 0, 0.78);
+    }
     .head {
       grid-template-columns: minmax(0, 1fr);
       align-items: start;
       padding-bottom: 40px;
     }
-    /* Six features split evenly in two. */
     .features {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .qs-grid {
+      grid-template-columns: minmax(0, 1fr);
     }
     .cmd-cols {
       grid-template-columns: minmax(0, 1fr);
@@ -1122,32 +1149,72 @@
     :root {
       --pad: 20px;
     }
-    .nav-links {
+    /* The links open as a black panel under the bar, one 48px row each, and GitHub
+       moves into the list so the bar keeps only the logo and the Menu button. */
+    .nav-star {
       display: none;
     }
-    .hero {
-      min-height: 0;
-      padding: 80px 16px 96px;
+    .btn.nav-toggle {
+      display: inline-flex;
     }
-    /* Tracking loosens as the size drops: -0.03em suits 96px, not 44px. */
+    .nav-links {
+      display: none;
+      position: absolute;
+      top: var(--nav-h);
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      gap: 0;
+      padding: 8px max(20px, (100% - var(--rail)) / 2) 16px;
+      background: var(--black);
+      border-bottom: 1px solid var(--black-line);
+    }
+    nav.is-open .nav-links {
+      display: flex;
+    }
+    .nav-links .nav-gh {
+      display: block;
+    }
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      font-size: 16px;
+    }
+    /* Tracking loosens as the size drops: -0.035em suits 84px, not 44px. */
     h1 {
       letter-spacing: -0.02em;
     }
     .hero-desc {
       font-size: 16.5px;
     }
-    .hero-chip {
-      max-width: 100%;
+    .hero-clone code {
+      overflow-wrap: anywhere;
     }
-    .hero-chip span:first-child {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .hero-clone button {
+      margin-left: -10px;
     }
-    .features,
-    .footer-links {
+    /* Narrow crops cut the sides; shift right so the panel's caption stays whole. */
+    .hero-bg {
+      object-position: 64% top;
+    }
+    .touches {
       grid-template-columns: minmax(0, 1fr);
+    }
+    /* Touch targets reach 44px; the code gets a top strip so the copy button sits
+       above it instead of over the first line. */
+    .btn-sm {
+      height: 44px;
+    }
+    .logo {
+      min-height: 44px;
+    }
+    .copy-btn {
+      min-height: 44px;
+      min-width: 64px;
+    }
+    .code-block {
+      padding-top: 64px;
     }
     .cmd-card-head,
     .cmd-row {
@@ -1166,54 +1233,16 @@
     }
   }
 
-  /* ================= SCROLL REVEAL ================= */
-  /* Blocks fade up once as they enter the viewport. Children of a [data-reveal-group]
-     that arrive together follow each other by 60ms (delay set by the script). Hidden
-     only when JS runs and motion is allowed, so without either the page simply shows. */
-  @media (prefers-reduced-motion: no-preference) {
-    .js [data-reveal],
-    .js [data-reveal-group] > :not(.feature),
-    .js .feature > * {
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 600ms cubic-bezier(0.23, 1, 0.32, 1), transform 600ms cubic-bezier(0.23, 1, 0.32, 1);
-      transition-delay: var(--reveal-delay, 0ms);
-    }
-    /* Feature cells stay put and only their contents move: the grid's hairlines are its
-       grey background showing through 1px gaps, which a fading cell would expose. */
-    .js [data-reveal].is-in,
-    .js [data-reveal-group] > .is-in:not(.feature),
-    .js .feature.is-in > * {
-      opacity: 1;
-      transform: none;
-    }
-
-    /* The hero is in view on load, so it gets a one-time entrance instead: the same
-       rise, cascading chip, title, text, buttons. A CSS animation, so it stays smooth
-       while the page is still loading, and it needs no JS. */
-    .hero-inner > * {
-      animation: hero-in 700ms cubic-bezier(0.23, 1, 0.32, 1) both;
-    }
-    .hero-inner > :nth-child(2) { animation-delay: 80ms; }
-    .hero-inner > :nth-child(3) { animation-delay: 160ms; }
-    .hero-inner > :nth-child(4) { animation-delay: 240ms; }
-  }
-
-  @keyframes hero-in {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-  }
-
   /* ================= USER MOTION & DISPLAY PREFERENCES ================= */
-  /* Reduced motion keeps colour and opacity feedback and drops travel and scaling.
-     Lenis is also never constructed under this query (see the script). */
-  @media (prefers-reduced-motion: reduce) {
+  /* MOTION 1: hover and press feedback only, plus the browser's own smooth scroll for
+     anchors. Content does not move on its own. */
+  @media (prefers-reduced-motion: no-preference) {
     html {
-      scroll-behavior: auto;
+      scroll-behavior: smooth;
     }
+  }
 
+  @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
@@ -1229,7 +1258,6 @@
   @media (prefers-contrast: more) {
     :root {
       --body: #222222;
-      --muted: #555555;
       --line: #8c8c8c;
       --black-line: rgba(255, 255, 255, 0.45);
       --black-muted: rgba(255, 255, 255, 0.88);
@@ -1239,43 +1267,41 @@
 </head>
 <body>
 
-  <div class="nav-wrap">
-    <nav>
+  <header class="nav-wrap">
+    <nav aria-label="Main">
       <a href="#" class="logo">
-        <img src="alfred_avatar.jpg" alt="">
+        <img src="alfred_avatar.jpg" alt="" width="577" height="640">
         <span>alfred</span>
       </a>
 
-      <ul class="nav-links">
+      <button type="button" class="btn btn-sm btn-ghost nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+
+      <ul class="nav-links" id="nav-links">
         <li><a href="#features">Features</a></li>
         <li><a href="#commands">Commands</a></li>
         <li><a href="#how">How it works</a></li>
         <li><a href="#quickstart">Quickstart</a></li>
         <li><a href="#docs">Docs</a></li>
+        <li class="nav-gh"><a href="https://github.com/nauqh/alfred" target="_blank" rel="noopener noreferrer">GitHub</a></li>
       </ul>
 
-      <a href="https://github.com/nauqh/alfred" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-white">
+      <a href="https://github.com/nauqh/alfred" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost nav-star">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
         </svg>
         Star on GitHub
       </a>
     </nav>
-  </div>
+  </header>
 
+  <main>
   <!-- ================= HERO ================= -->
   <section class="band black hero">
+    <img class="hero-bg" src="bg.webp" width="1200" height="865" fetchpriority="high" alt="Comic panel of a manor at dusk behind bare trees, captioned: How do you replace a man who's irreplaceable?">
     <div class="hero-inner">
-      <div class="hero-chip">
-        <span id="hero-code">git clone https://github.com/nauqh/alfred</span>
-        <button type="button" aria-label="Copy command" onclick="copySnippet('hero-code')">
-          <span id="copy-hero-text" class="copied"></span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-        </button>
-      </div>
+      <h1>The <em>self&#8209;hosted</em> music bot for Discord</h1>
 
-      <h1>The self&#8209;hosted music bot for Discord</h1>
-
+      <div>
       <p class="hero-desc">
         Music in the voice channel you are already in. Play from YouTube, Spotify,
         SoundCloud and Deezer while you game and talk, from a bot you host yourself.
@@ -1285,64 +1311,73 @@
         <a href="#quickstart" class="btn btn-white">Deploy Alfred</a>
         <a href="#commands" class="btn btn-ghost">See the commands</a>
       </div>
+
+      <p class="hero-clone">
+        <span>Or clone it:</span>
+        <code id="hero-code">git clone https://github.com/nauqh/alfred</code>
+        <button type="button" aria-label="Copy the clone command" onclick="copySnippet('hero-code')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <span id="copy-hero-text" class="copied" aria-live="polite"></span>
+        </button>
+      </p>
+      </div>
     </div>
   </section>
 
   <!-- ================= FEATURES ================= -->
   <section id="features" class="band">
     <div class="rail">
-      <div class="head" data-reveal>
-        <h2>For friends who play with music on</h2>
+      <span class="label">/features</span>
+      <div class="head">
+        <h2>For friends who game <em>with music on.</em></h2>
         <p>You are in voice, mid-match, talking over the music. Queue a song with one command and it keeps playing while you play.</p>
       </div>
 
-      <div class="features" data-reveal-group>
+      <div class="features">
         <div class="feature">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
           <h3>Every source you use</h3>
           <p>YouTube, Spotify, SoundCloud and Deezer. Tracks, albums, playlists and direct URLs.</p>
         </div>
         <div class="feature">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
           <h3>Search as you type</h3>
           <p>Suggestions appear in the slash command box, by track, artist, album or playlist.</p>
         </div>
         <div class="feature">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></div>
           <h3>One player card</h3>
           <p>Pause, skip and loop from its buttons. The card updates in place.</p>
         </div>
-        <div class="feature">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      </div>
+
+      <ul class="touches">
+        <li>
           <h3>Quiet by default</h3>
           <p>Alfred answers when asked and never posts on its own.</p>
-        </div>
-        <div class="feature">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></div>
+        </li>
+        <li>
           <h3>Leaves when you do</h3>
           <p>Disconnects as soon as the last listener leaves the channel.</p>
-        </div>
-        <div class="feature">
-          <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 19.1a10 10 0 0 1 0-14.2"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M19.1 4.9a10 10 0 0 1 0 14.2"/></svg></div>
+        </li>
+        <li>
           <h3>Song in the sidebar</h3>
           <p>The member list shows what is playing, right under Alfred's name.</p>
-        </div>
-      </div>
+        </li>
+      </ul>
     </div>
   </section>
 
   <!-- ================= SCREENSHOTS ================= -->
   <section class="band" aria-labelledby="shots-title">
     <div class="rail">
-      <div class="head" data-reveal>
-        <h2 id="shots-title">It lives in your text channel</h2>
+      <span class="label">/in-discord</span>
+      <div class="head">
+        <h2 id="shots-title">It lives in <em>your text channel.</em></h2>
         <p>Everything Alfred posts is a card: what is playing, how far in, and what comes next.</p>
       </div>
 
-      <div class="shots" data-reveal-group>
+      <div class="shots">
         <figure class="shot">
           <div class="shot-panel">
-            <img src="alfred-1.png" alt="Alfred's queue card in Discord, showing the current track with a progress bar and two tracks up next">
+            <img src="alfred-1.png" width="1200" height="649" loading="lazy" alt="Alfred's queue card in Discord, showing the current track with a progress bar and two tracks up next">
           </div>
           <figcaption>
             <h3>The queue</h3>
@@ -1351,7 +1386,7 @@
         </figure>
         <figure class="shot">
           <div class="shot-panel">
-            <img src="alfred-2.png" alt="A Discord conversation where Alfred shows the now playing card, queues a song and lists the queue">
+            <img src="alfred-2.png" width="1200" height="940" loading="lazy" alt="A Discord conversation where Alfred shows the now playing card, queues a song and lists the queue">
           </div>
           <figcaption>
             <h3>Now playing</h3>
@@ -1365,17 +1400,17 @@
   <!-- ================= COMMANDS ================= -->
   <section id="commands" class="band">
     <div class="rail">
-      <div class="head" data-reveal>
-        <h2>Seven commands</h2>
-        <p><code>/play</code> joins your voice channel on its own, so there is nothing to set up first. Each command is shown the way you would type it.</p>
+      <span class="label">/commands</span>
+      <div class="head">
+        <h2>Seven commands, <em>nothing to set up.</em></h2>
+        <p><code>/play</code> joins your voice channel on its own. Each command is shown the way you would type it.</p>
       </div>
 
-      <div class="cmd-cols" data-reveal-group>
+      <div class="cmd-cols">
         <div class="cmd-stack">
           <div class="cmd-card">
             <div class="cmd-card-head"><h3>Queue</h3><p>See and change what is next</p><span class="cmd-count">4</span></div>
             <div class="cmd-row">
-              <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
               <div>
                 <h4>/now</h4>
                 <p>Show the track that is playing now.</p>
@@ -1383,7 +1418,6 @@
               </div>
             </div>
             <div class="cmd-row">
-              <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></div>
               <div>
                 <h4>/queue</h4>
                 <p>Show the queue.</p>
@@ -1391,7 +1425,6 @@
               </div>
             </div>
             <div class="cmd-row">
-              <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/></svg></div>
               <div>
                 <h4>/skip</h4>
                 <p>Skip the current track.</p>
@@ -1399,7 +1432,6 @@
               </div>
             </div>
             <div class="cmd-row">
-              <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></div>
               <div>
                 <h4>/remove</h4>
                 <p>Remove a track from the queue by its number.</p>
@@ -1412,7 +1444,6 @@
           <div class="cmd-card">
             <div class="cmd-card-head"><h3>Music</h3><p>Find something and play it</p><span class="cmd-count">2</span></div>
             <div class="cmd-row">
-              <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg></div>
               <div>
                 <h4>/play</h4>
                 <p>Play a track or playlist URL, or search YouTube for it.</p>
@@ -1421,7 +1452,6 @@
               </div>
             </div>
             <div class="cmd-row">
-              <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
               <div>
                 <h4>/search</h4>
                 <p>Search one source for a track, artist, album or playlist, with suggestions as you type.</p>
@@ -1433,7 +1463,6 @@
           <div class="cmd-card">
             <div class="cmd-card-head"><h3>Voice</h3><p>Your voice connection</p><span class="cmd-count">1</span></div>
             <div class="cmd-row">
-              <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></div>
               <div>
                 <h4>/leave</h4>
                 <p>Leave the voice channel and clear the queue.</p>
@@ -1447,21 +1476,16 @@
     </div>
   </section>
 
-  <section class="band paper">
-    <div class="rail statement">
-      <p data-reveal>Music in your voice channel. Nothing extra in your text channels.</p>
-    </div>
-  </section>
-
   <!-- ================= HOW IT WORKS ================= -->
   <section id="how" class="band">
     <div class="rail">
-      <div class="head" data-reveal>
-        <h2>Control and audio never share a process</h2>
+      <span class="label">/how-it-works</span>
+      <div class="head center">
+        <h2>Control and audio <em>never share a process.</em></h2>
         <p>Alfred handles your commands. A separate Lavalink node does the audio, so a long track never slows the bot down.</p>
       </div>
 
-      <div class="diagram" data-reveal-group role="img" aria-label="You send a command in Discord to Alfred. Alfred tells the Lavalink node what to play. Lavalink pulls audio from YouTube, Spotify, SoundCloud and Deezer, with yt-cipher solving YouTube signatures, and streams it straight to the voice channel without passing through Alfred.">
+      <div class="diagram" role="img" aria-label="You send a command in Discord to Alfred. Alfred tells the Lavalink node what to play. Lavalink pulls audio from YouTube, Spotify, SoundCloud and Deezer, with yt-cipher solving YouTube signatures, and streams it straight to the voice channel without passing through Alfred.">
         <div class="dg-node dg-1">
           <span class="dg-num">1</span>
           <h3>You, in Discord</h3>
@@ -1509,20 +1533,22 @@
   <!-- ================= QUICKSTART ================= -->
   <section id="quickstart" class="band black">
     <div class="rail">
-      <div class="head" data-reveal>
-        <h2>Up and running in three steps</h2>
+      <span class="label">/quickstart</span>
+      <div class="qs-grid">
+      <div class="head">
+        <h2>Up and running <em>in three steps.</em></h2>
         <p>Docker Compose starts everything Alfred needs. Use uv if you want to work on the code.</p>
       </div>
 
-      <div class="code-card" data-reveal>
-        <div class="code-tabs">
-          <button class="qs-tab-btn active" onclick="switchTab('docker')">Docker Compose</button>
-          <button class="qs-tab-btn" onclick="switchTab('local')">Local development</button>
+      <div class="code-card">
+        <div class="code-tabs" role="tablist" aria-label="Install method">
+          <button type="button" class="qs-tab-btn active" role="tab" id="tabbtn-docker" aria-controls="tab-docker" aria-selected="true" onclick="switchTab(this, 'docker')">Docker Compose</button>
+          <button type="button" class="qs-tab-btn" role="tab" id="tabbtn-local" aria-controls="tab-local" aria-selected="false" tabindex="-1" onclick="switchTab(this, 'local')">Local development</button>
         </div>
 
-        <div id="tab-docker" class="qs-tab-content active">
+        <div id="tab-docker" class="qs-tab-content active" role="tabpanel" aria-labelledby="tabbtn-docker">
           <div class="code-block">
-            <button class="copy-btn" onclick="copySnippet('docker-code')"><span id="copy-docker-text">Copy</span></button>
+            <button type="button" class="copy-btn" onclick="copySnippet('docker-code')"><span id="copy-docker-text" aria-live="polite">Copy</span></button>
             <pre id="docker-code"><span class="c-comment"># 1. Prepare the config files</span>
 <span class="c-cmd">cp</span> .env.example .env
 <span class="c-cmd">cp</span> lavalink/application.yml.example lavalink/application.yml
@@ -1535,12 +1561,12 @@
 <span class="c-comment"># 3. Start yt-cipher, Lavalink and the bot</span>
 <span class="c-cmd">docker compose up</span> -d</pre>
           </div>
-          <p class="qs-note">After editing the code, rebuild with <code>docker compose up -d --build bot</code>. Running on a VPS? Follow the <a href="https://github.com/nauqh/alfred/blob/main/docs/deploy.md" target="_blank" rel="noopener" style="color: var(--teal-pale);">deploy guide</a>.</p>
+          <p class="qs-note">After editing the code, rebuild with <code>docker compose up -d --build bot</code>.</p>
         </div>
 
-        <div id="tab-local" class="qs-tab-content">
+        <div id="tab-local" class="qs-tab-content" role="tabpanel" aria-labelledby="tabbtn-local">
           <div class="code-block">
-            <button class="copy-btn" onclick="copySnippet('local-code')"><span id="copy-local-text">Copy</span></button>
+            <button type="button" class="copy-btn" onclick="copySnippet('local-code')"><span id="copy-local-text" aria-live="polite">Copy</span></button>
             <pre id="local-code"><span class="c-comment"># Lavalink 4 needs Java 17+</span>
 <span class="c-cmd">winget install</span> --id Microsoft.OpenJDK.21 -e
 
@@ -1557,6 +1583,7 @@
           </div>
           <p class="qs-note">Checks: <code>uv run pytest</code> and <code>uv run ruff check .</code></p>
         </div>
+      </div>
       </div>
 
       <ul class="caveats">
@@ -1579,12 +1606,13 @@
   <!-- ================= DOCS ================= -->
   <section id="docs" class="band">
     <div class="rail">
-      <div class="head" data-reveal>
-        <h2>Documentation</h2>
-        <p>Deployment, how the code is put together, and the decisions behind it.</p>
+      <span class="label">/docs</span>
+      <div class="head">
+        <h2>Documentation, <em>and the reasons behind it.</em></h2>
+        <p>How to deploy it, and how the code is put together.</p>
       </div>
 
-      <ul class="docs" data-reveal-group>
+      <ul class="docs">
         <li>
           <a href="https://github.com/nauqh/alfred/blob/main/docs/deploy.md" target="_blank" rel="noopener">
             <h3>Deploying to a VPS</h3>
@@ -1609,164 +1637,92 @@
       </ul>
     </div>
   </section>
+  </main>
 
   <!-- ================= FOOTER ================= -->
   <footer class="band black">
     <div class="rail">
-      <div class="footer-cta" data-reveal>
+      <div class="footer-cta">
         <div>
           <a href="#" class="logo">
-            <img src="alfred_avatar.jpg" alt="">
+            <img src="alfred_avatar.jpg" alt="" width="577" height="640">
             <span>alfred</span>
           </a>
-          <h2>Put Alfred in your voice channel</h2>
+          <h2>Put Alfred in <em>your voice channel.</em></h2>
         </div>
         <a href="#quickstart" class="btn btn-white">Deploy Alfred</a>
       </div>
 
-      <div class="footer-links">
-        <div>
-          <h3>Product</h3>
-          <ul>
-            <li><a href="#features">Features</a></li>
-            <li><a href="#commands">Commands</a></li>
-            <li><a href="#how">How it works</a></li>
-            <li><a href="#quickstart">Quickstart</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3>Docs</h3>
-          <ul>
-            <li><a href="https://github.com/nauqh/alfred/blob/main/docs/deploy.md" target="_blank" rel="noopener">Deploy guide</a></li>
-            <li><a href="https://github.com/nauqh/alfred/blob/main/README.md" target="_blank" rel="noopener">README</a></li>
-            <li><a href="https://github.com/nauqh/alfred/blob/main/HANDOFF.md" target="_blank" rel="noopener">Working notes</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3>Project</h3>
-          <ul>
-            <li><a href="https://github.com/nauqh/alfred" target="_blank" rel="noopener">GitHub</a></li>
-            <li><a href="https://github.com/nauqh/alfred/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></li>
-            <li><a href="https://github.com/nauqh/alfred/issues" target="_blank" rel="noopener">Issues</a></li>
-            <li><a href="https://nauqh.dev" target="_blank" rel="noopener">nauqh.dev</a></li>
-          </ul>
-        </div>
-      </div>
-
       <div class="footer-bottom">
-        <span>&copy; 2026 Alfred. MIT licensed.</span>
-        <span>Developed by <a href="https://nauqh.dev" target="_blank" rel="noopener">Nauqh</a></span>
+        <span>&copy; 2026 Alfred. MIT licensed. Developed by Nauqh.</span>
+        <ul class="footer-links">
+          <li><a href="https://github.com/nauqh/alfred" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://github.com/nauqh/alfred/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></li>
+          <li><a href="https://github.com/nauqh/alfred/issues" target="_blank" rel="noopener">Issues</a></li>
+          <li><a href="https://nauqh.dev" target="_blank" rel="noopener">nauqh.dev</a></li>
+        </ul>
       </div>
     </div>
   </footer>
 
-  <!-- Lenis Smooth Scroll Library -->
-  <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
-
   <!-- ================= INTERACTION SCRIPT ================= -->
   <script>
-    // Smooth scroll is a vestibular trigger, and CSS alone cannot switch it off - the
-    // library drives scroll from rAF. So the preference is read here and Lenis is never
-    // constructed when it is set; the browser's own scrolling is used instead. The query
-    // is live, so a user toggling the OS setting gets the change without a reload.
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let lenis = null;
-
-    function startLenis() {
-      if (lenis || reduceMotion.matches || typeof Lenis === 'undefined') return;
-      lenis = new Lenis({
-        duration: 1.2,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        orientation: 'vertical',
-        gestureOrientation: 'vertical',
-        smoothWheel: true,
-        wheelMultiplier: 1,
-        touchMultiplier: 2,
-      });
-
-      (function raf(time) {
-        if (!lenis) return;
-        lenis.raf(time);
-        requestAnimationFrame(raf);
-      })();
+    // Phone menu: the button toggles the list; choosing a link or pressing Escape
+    // closes it, and Escape hands focus back to the button.
+    const nav = document.querySelector('nav');
+    const navToggle = document.querySelector('.nav-toggle');
+    function setMenu(open) {
+      nav.classList.toggle('is-open', open);
+      navToggle.setAttribute('aria-expanded', open);
+      navToggle.textContent = open ? 'Close' : 'Menu';
     }
-
-    function stopLenis() {
-      if (!lenis) return;
-      lenis.destroy();
-      lenis = null;
-    }
-
-    startLenis();
-    reduceMotion.addEventListener('change', () => {
-      reduceMotion.matches ? stopLenis() : startLenis();
+    navToggle.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+    document.querySelectorAll('.nav-links a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        setMenu(false);
+        navToggle.focus();
+      }
     });
 
-    // Anchor navigation. Hands off to Lenis when it is running, and to the platform
-    // when it is not - `scrollIntoView` honours the same preference natively, so the
-    // jump is instant under reduced motion rather than a glide.
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-      anchor.addEventListener('click', function (e) {
-        const href = this.getAttribute('href');
-        if (href === '#' || !href) return;
-        const target = document.querySelector(href);
-        if (!target) return;
-        e.preventDefault();
-        if (lenis) {
-          // The wheel's expo-out covers most of the distance in the first frames, which
-          // reads as a snap on a long jump. Anchors ease in and out instead, and take
-          // longer the further they go: 0.9s for a short hop, up to 1.8s for the page.
-          const distance = Math.abs(target.getBoundingClientRect().top);
-          const duration = Math.min(1.8, Math.max(0.9, 0.6 + distance / 2500));
-          lenis.scrollTo(target, {
-            offset: -24,
-            duration,
-            easing: (t) => t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2,
-          });
-        } else {
-          const top = target.getBoundingClientRect().top + window.scrollY - 24;
-          window.scrollTo({ top, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-        }
+    // Quickstart tabs, with the arrow keys moving between them as the ARIA tab pattern
+    // expects.
+    function switchTab(btn, tabId) {
+      document.querySelectorAll('.qs-tab-btn').forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on);
+        b.tabIndex = on ? 0 : -1;
       });
-    });
-
-    // Tab Switcher
-    function switchTab(tabId) {
-      document.querySelectorAll('.qs-tab-btn').forEach(btn => btn.classList.remove('active'));
-      document.querySelectorAll('.qs-tab-content').forEach(content => content.classList.remove('active'));
-
-      event.target.classList.add('active');
+      document.querySelectorAll('.qs-tab-content').forEach((c) => c.classList.remove('active'));
       document.getElementById('tab-' + tabId).classList.add('active');
     }
 
-    // Snippet Copy
+    document.querySelector('.code-tabs').addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const tabs = [...document.querySelectorAll('.qs-tab-btn')];
+      const next = tabs[(tabs.indexOf(document.activeElement) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      next.click();
+    });
+
+    // Snippet copy. The clipboard API is missing outside a secure context and can be
+    // denied, so a failure says so instead of doing nothing.
+    // The resting label is saved once, so a second click inside the 2s window cannot
+    // save "Copied!" as the label to return to.
     function copySnippet(elementId) {
       const text = document.getElementById(elementId).innerText;
-      navigator.clipboard.writeText(text).then(() => {
-        const btnText = document.getElementById('copy-' + elementId.split('-')[0] + '-text');
-        if (btnText) {
-          const original = btnText.innerText;
-          btnText.innerText = 'Copied!';
-          setTimeout(() => { btnText.innerText = original; }, 2000);
-        }
-      });
+      const btnText = document.getElementById('copy-' + elementId.split('-')[0] + '-text');
+      btnText.dataset.label ??= btnText.innerText;
+      const show = (msg) => {
+        btnText.innerText = msg;
+        clearTimeout(btnText.resetTimer);
+        btnText.resetTimer = setTimeout(() => { btnText.innerText = btnText.dataset.label; }, 2000);
+      };
+      Promise.resolve()
+        .then(() => navigator.clipboard.writeText(text))
+        .then(() => show('Copied!'), () => show('Copy failed'));
     }
-  </script>
-  <script>
-    // Scroll reveal: each block animates once, the first time it is 10% into the viewport.
-    // Items that arrive together are staggered by 60ms in DOM order, so a grid that enters
-    // at once cascades while a card scrolled in on its own appears without waiting.
-    (function () {
-      const io = new IntersectionObserver((entries) => {
-        entries.filter((entry) => entry.isIntersecting).forEach((entry, i) => {
-          entry.target.style.setProperty('--reveal-delay', i * 60 + 'ms');
-          entry.target.classList.add('is-in');
-          io.unobserve(entry.target);
-        });
-      }, { rootMargin: '0px 0px -10% 0px' });
-
-      document.querySelectorAll('[data-reveal], [data-reveal-group] > *').forEach((el) => io.observe(el));
-    })();
   </script>
 </body>
 </html>
