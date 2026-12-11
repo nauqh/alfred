@@ -1157,8 +1157,13 @@
     .btn.nav-toggle {
       display: inline-flex;
     }
+    /* Hidden by visibility, not display, so the panel can fade and slide both ways;
+       the delayed visibility keeps closed links out of the tab order. */
     .nav-links {
-      display: none;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
       position: absolute;
       top: var(--nav-h);
       left: 0;
@@ -1170,7 +1175,10 @@
       border-bottom: 1px solid var(--black-line);
     }
     nav.is-open .nav-links {
-      display: flex;
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .nav-links .nav-gh {
       display: block;
@@ -1191,8 +1199,26 @@
     .hero-clone code {
       overflow-wrap: anywhere;
     }
+    /* Tapping the command copies it: the button drops its icon and stretches an
+       invisible ::after over the whole line, leaving only the Copied! label. */
+    .hero-clone {
+      position: relative;
+    }
     .hero-clone button {
-      margin-left: -10px;
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+    }
+    .hero-clone button:hover {
+      background: none;
+    }
+    .hero-clone button svg {
+      display: none;
+    }
+    .hero-clone button::after {
+      content: "";
+      position: absolute;
+      inset: 0;
     }
     /* Narrow crops cut the sides; shift right so the panel's caption stays whole. */
     .hero-bg {
