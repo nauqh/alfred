@@ -58,12 +58,12 @@ class LavalinkEventHandler:
     @lavalink.listener(lavalink.TrackExceptionEvent)
     async def on_track_exception(self, event: lavalink.TrackExceptionEvent) -> None:
         """
-        Log a failed track, and let the player advance past it.
+        Log a failed track. What happens next is the player's call.
 
         The failed track is still the player's current track - the next `TrackEndEvent` (with a
-        ``load_failed`` reason) follows immediately and makes lavalink's own handler pull the
-        next song off the queue. No replay here, so a dead or dying stream moves forward instead
-        of looping back onto itself.
+        ``load_failed`` reason) follows immediately. `AlfredPlayer.handle_event` resumes a track
+        that failed partway through, once; anything else advances to the next song. No replay
+        here, so a dead stream moves forward instead of looping back onto itself.
         """
         logger.warning("Track %r failed on guild %s: %s", _title(event.track), event.player.guild_id, event.message)
 
